@@ -1,18 +1,16 @@
 {
   "name": "beyondcv",
-  "version": "1.0.0",
-  "description": "A personal executive site that ranks for your name: cases, recommendations, CV PDF, booking link and SEO. Built with your AI assistant, no dependencies.",
+  "version": "2.0.0",
+  "description": "Nurkhan Iskendir's personal executive site, open-sourced so your AI assistant can turn it into yours: cases, recommendations, CV PDF, bilingual, SEO and indexing. No dependencies.",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
-    "setup": "node scripts/setup.mjs",
     "build": "node build.mjs",
-    "start": "node scripts/serve.mjs",
-    "check": "node scripts/check.mjs",
-    "cv": "node scripts/cv.mjs",
-    "og": "node scripts/og.mjs",
-    "test": "node --test scripts/test.mjs"
+    "preview": "node build.mjs --preview",
+    "cv": "node cv.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:leftovers": "node scripts/check-leftovers.mjs"
   },
   "license": "MIT"
 }

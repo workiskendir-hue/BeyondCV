@@ -34,7 +34,7 @@ Ask for the full text of each LinkedIn recommendation as written, plus the recom
 ## Brand
 1. Which name do people use for you at work? (That becomes the wordmark.)
 2. Is there a colour you like, or one from your past products you would rather avoid?
-3. Which animation fits your work best: product, engineering, design, data or investment?
+3. What does your work look like day to day? (The hero animation shows it in six scenes.)
 
 ## Extras
 - Gallup: do you have the report? Which five themes are on top? Do you want one line about each?

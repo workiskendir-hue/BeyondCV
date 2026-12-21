@@ -1,12 +1,6 @@
-# Raw sources (CV, LinkedIn export, Gallup report) never leave your computer
+# Your raw sources (CV, LinkedIn export, Gallup report, notes) never leave your computer
 private/
-# Build output
 dist/
-dist-test/
+preview/
 node_modules/
 .DS_Store
-.cv-*.html
-.og-*.html
-# In the public BeyondCV template, me/ is not committed.
-# In YOUR private copy, delete the next line so me/ deploys with your site.
-me/
