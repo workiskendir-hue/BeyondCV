@@ -6,7 +6,7 @@
 
 I’m Nurkhan Iskendir, Chief Product Officer from Astana. I think this is what a personal site should look like in 2026: not a page with a photo and a list of jobs, but the decisions behind the numbers, real recommendations, a clean CV and one click to get in touch. Search engines and AI assistants should know it’s you.
 
-I built it with Claude in a few evenings. If you like it, take it: your AI assistant will interview you and turn it into your site, step by step.
+I built it with Claude. If you like it, take it: your AI assistant will interview you and turn it into your site, step by step.
 
 ![The site’s home page](docs/preview.png)
 
