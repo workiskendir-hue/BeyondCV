@@ -1,0 +1,58 @@
+.pflow svg{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:visible;font-family:var(--f)}
+.pflow text{fill:#111214}
+.pflow .hd{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.pflow .md{font-size:15px}.pflow .sm{font-size:13px}.pflow .xs{font-size:11px}
+.pflow .b{font-weight:600}.pflow .mute{fill:#6b6f76}.pflow .inv{fill:#fff}
+.pflow .card{fill:#fff;stroke:#111214;stroke-width:1.4}
+.pflow .card.hl{stroke-width:2.6}
+.pflow .card.solid,.pflow .solid{fill:#111214;stroke:none}
+.pflow .bubble{fill:#fff;stroke:#111214;stroke-width:1.4}
+.pflow .pill{fill:#111214}
+.pflow .col{fill:#f4f5f7;stroke:#e1e3e8}
+.pflow .col-f{fill:#d9dce1}
+.pflow .ln{stroke:#c3c7cd;stroke-width:1.4}
+.pflow .ln.dk{stroke:#111214}
+.pflow .ln.grid{stroke:#eceef1;stroke-width:1}
+.pflow .ring{fill:none;stroke:#111214;stroke-width:1.4}
+.pflow .line{fill:none;stroke:#111214;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.pflow .arrow{fill:none;stroke:#111214;stroke-width:1.4}
+.pflow .tick{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pflow .star{fill:#fff;stroke:#111214;stroke-width:1.4}
+.pflow .step circle{fill:#fff;stroke:#c3c7cd;stroke-width:1.4;transition:fill .3s,stroke .3s}
+.pflow .step text{fill:#9aa0a6;transition:fill .3s}
+.pflow .step.done circle{fill:#111214;stroke:#111214}
+.pflow .step.on circle{fill:var(--acc);stroke:var(--acc)}
+.pflow .step.on text{fill:#111214;font-weight:600}
+.pflow .step{cursor:pointer}
+.pflow .sc{opacity:0;transition:opacity .18s ease;pointer-events:none}
+.pflow .sc.on{opacity:1;transition:opacity .4s ease .12s}
+.pflow .sc *{transform-box:fill-box}
+.pflow .sc.on .pop{animation:fpop .5s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+@keyframes fpop{from{opacity:0;transform:translateY(10px)}}
+.pflow .sc .draw{stroke-dasharray:var(--len,1000);stroke-dashoffset:var(--len,1000)}
+.pflow .sc.on .draw{animation:fdraw 1.1s ease var(--d,0s) forwards}
+@keyframes fdraw{to{stroke-dashoffset:0}}
+.pflow .sc.on .mv-left{animation:fmvl .6s cubic-bezier(.6,0,.2,1) 1s both}
+@keyframes fmvl{to{transform:translate(-196px,0)}}
+.pflow .sc.on .jira{animation:fjira 1.7s cubic-bezier(.6,0,.2,1) .35s both}
+@keyframes fjira{0%,12%{transform:translateX(0)}30%,42%{transform:translateX(146px)}60%,72%{transform:translateX(292px)}90%,100%{transform:translateX(438px) translateY(108px)}}
+.pflow .knob{transition:none}
+.pflow .sc.on .knob{animation:fknob .35s ease .5s both}
+@keyframes fknob{to{transform:translateX(32px)}}
+.pflow .roll{transform-origin:left center}
+.pflow .sc.on .roll{animation:froll 1.8s ease .7s both}
+@keyframes froll{0%{transform:scaleX(.1)}30%,45%{transform:scaleX(.5)}75%,100%{transform:scaleX(1)}}
+.pflow .pct text{opacity:0}
+.pflow .sc.on .p1{animation:fp1 1.8s .7s both}.pflow .sc.on .p2{animation:fp2 1.8s .7s both}.pflow .sc.on .p3{animation:fp3 1.8s .7s both}
+@keyframes fp1{0%,25%{opacity:1}30%,100%{opacity:0}}
+@keyframes fp2{0%,28%{opacity:0}32%,70%{opacity:1}75%,100%{opacity:0}}
+@keyframes fp3{0%,73%{opacity:0}78%,100%{opacity:1}}
+.pflow .grow{transform-origin:bottom}
+.pflow .sc.on .grow{animation:fgrow .8s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+@keyframes fgrow{from{transform:scaleY(0)}}
+.pflow .growx{transform-origin:left}
+.pflow .sc.on .growx{animation:fgrowx .7s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+@keyframes fgrowx{from{transform:scaleX(0)}}
+.pflow .sc.on .star{animation:fstar .3s ease var(--d,0s) forwards}
+@keyframes fstar{to{fill:#111214}}
+@media (prefers-reduced-motion:reduce){.pflow .sc,.pflow .sc *{animation:none!important;transition:none!important}.pflow .sc .draw{stroke-dashoffset:0}.pflow .knob{transform:translateX(32px)}.pflow .star{fill:#111214}.pflow .sc.on .jira{transform:translateX(292px)}}
