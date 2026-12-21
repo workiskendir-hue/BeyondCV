@@ -186,7 +186,7 @@ ul{margin:2pt 0 0;padding-left:11pt}li{margin:.5pt 0;break-inside:avoid}
 footer{margin-top:9pt;padding-top:7pt;border-top:.6pt solid #e5e7eb;font-size:8.4pt;color:#5f636b;display:flex;justify-content:space-between}
 </style></head><body>
 <header><div><h1>${l === 'ru' ? 'Нурхан Искендир' : 'Nurkhan Iskendir'}<i>.</i></h1><p class="title">${esc(t(T.role))}</p><p class="tag">${esc(t(T.tagline))}</p></div>
-<div class="ct">${esc(t(T.city))}<br>${a('mailto:' + site.email, site.email)}<br>Telegram ${a(site.telegram, site.telegramHandle)}<br>${a(site.linkedin, 'linkedin.com/in/nurkhan-iskendir')}<br><a class="site" href="${home}">${host(SITE)}</a><br>${a(site.booking, l === 'ru' ? 'Записаться на звонок' : 'Book a call')}</div></header>
+<div class="ct">${esc(t(T.city))}<br>${a('mailto:' + site.email, site.email)}<br>Telegram ${a(site.telegram, site.telegramHandle)}<br>${a(site.linkedin, 'linkedin.com/in/nurkhan-iskendir')}<br><a class="site" href="${home}">${host(SITE)}</a><br>${a(l === 'ru' ? site.booking : site.bookingEn, l === 'ru' ? 'Записаться на звонок' : 'Book a call')}</div></header>
 <p class="summary">${esc(t(T.summary))}</p>
 <p class="kv"><b>${esc(t(T.areasH))}:</b> ${t(T.areas).map(esc).join(' · ')}</p><p class="kv"><b>${esc(t(T.skillsH))}:</b> ${t(T.skills).map(esc).join(' · ')}</p>
 <h2>${esc(t(T.expH))}</h2>

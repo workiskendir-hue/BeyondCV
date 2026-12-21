@@ -11,7 +11,8 @@ export const site = {
   github: 'https://github.com/workiskendir-hue',
   instagram: 'https://www.instagram.com/khvnfused',
   indexNowKey: 'cd5f99d6115352f57bbdca36aa7327d3', // IndexNow: новый ключ — любая hex-строка, тот же ключ в public/<ключ>.txt
-  booking: 'https://cal.com/nurkhan-iskendir-baryek/intro', // Cal.com «Знакомство / Intro call», будни 14–18 по Астане
+  booking: 'https://cal.com/nurkhan-iskendir-baryek/intro', // Cal.com «Знакомство», интерфейс на русском, будни 14–18 по Астане
+  bookingEn: 'https://cal.com/nurkhan-iskendir-baryek/intro-en', // Cal.com «Intro call», interface in English
   template: 'https://github.com/workiskendir-hue/BeyondCV', // кнопка «Хочу такой же сайт» в подвале
   cv: { en: 'cv/Nurkhan-Iskendir-CV-EN.pdf', ru: 'cv/Nurkhan-Iskendir-CV-RU.pdf' }, // собирается из текстов сайта: node cv.mjs
   location: { en: 'Astana, Kazakhstan', ru: 'Астана, Казахстан' },

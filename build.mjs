@@ -92,7 +92,7 @@ ${site.url ? `<meta property="og:image" content="${site.url}/img/og-${lang === '
 <header class="top"><div class="wrap">
 <a class="brand wordmark-n" href="${href(ctx, '')}" aria-label="${lang === 'ru' ? 'Нурхан Искендир — на главную' : 'Nurkhan Iskendir — home'}">nurkhan<span class="dot">.</span></a>
 <nav aria-label="Primary">${nav}</nav>
-<a class="tg-btn" href="${site.booking}" rel="noopener" target="_blank">${lang === 'ru' ? 'Созвониться' : 'Book a call'}<span class="sr"> (${esc(tx(ui.external, lang))})</span></a>
+<a class="tg-btn" href="${lang === 'ru' ? site.booking : site.bookingEn}" rel="noopener" target="_blank">${lang === 'ru' ? 'Созвониться' : 'Book a call'}<span class="sr"> (${esc(tx(ui.external, lang))})</span></a>
 <div class="lang" aria-label="Language">${switcher}</div>
 </div>${crumbs(ctx, path)}</header>
 <main id="main">${body}</main>
@@ -100,7 +100,7 @@ ${site.url ? `<meta property="og:image" content="${site.url}/img/og-${lang === '
 <footer class="foot"><div class="wrap">
 <div><b class="wordmark-n">nurkhan<span class="dot">.</span></b><b>${lang === 'ru' ? 'Нурхан Искендир' : 'Nurkhan Iskendir'}</b><span>${esc(tx(site.location, lang))}</span></div>
 <nav class="foot-nav" aria-label="${lang === 'ru' ? 'Меню в подвале' : 'Footer'}"><a href="${href(ctx, '')}">${lang === 'ru' ? 'Главная' : 'Home'}</a>${navItems.map(k => `<a href="${href(ctx, k)}">${esc(tx(ui.nav[k], lang))}</a>`).join('')}</nav>
-<div class="foot-contact">${ext(site.booking, lang === 'ru' ? 'Записаться на звонок' : 'Book a call', ctx)}${ext(site.telegram, 'Telegram', ctx)}<a href="mailto:${site.email}">${site.email}</a>${me(site.linkedin, 'LinkedIn', ctx)}${me(site.github, 'GitHub', ctx)}${me(site.instagram, 'Instagram', ctx)}</div>
+<div class="foot-contact">${ext(lang === 'ru' ? site.booking : site.bookingEn, lang === 'ru' ? 'Записаться на звонок' : 'Book a call', ctx)}${ext(site.telegram, 'Telegram', ctx)}<a href="mailto:${site.email}">${site.email}</a>${me(site.linkedin, 'LinkedIn', ctx)}${me(site.github, 'GitHub', ctx)}${me(site.instagram, 'Instagram', ctx)}</div>
 <a class="foot-clone" href="${site.template}" rel="noopener" target="_blank"><span>${lang === 'ru' ? 'Хочу такой же сайт' : 'I want a site like this'}</span><small>${lang === 'ru' ? 'Открытый шаблон на GitHub' : 'Open template on GitHub'} ↗</small></a>
 </div></footer>
 <script src="${asset(ctx, 'assets/main.js')}" defer></script>${path === '' ? `<script src="${asset(ctx, 'assets/bits.js')}" defer></script><script src="${asset(ctx, 'assets/flow.js')}" defer></script>` : ''}
@@ -458,7 +458,7 @@ function ruHomePage(ctx) {
 <p class="kicker">${esc(L_(H.kicker))}</p>
 <h1 class="hero-h">${esc(L_(H.headline)).replace(/^От идеи до миллиона пользователей(.*)$/, '<span class="l">От идеи</span> <span class="l">до миллиона</span> <span class="l">пользователей<span class="dot">.</span></span>').replace(/\.$/, '<span class="dot">.</span>')}</h1>
 <p class="support">${indText(ctx, L_(H.support))}</p>${indPop(ctx)}
-<div class="cta"><a class="btn" href="#companies">${esc(L_(H.projects))}</a>${ext(site.booking, (ctx.lang === 'ru' ? 'Созвониться' : 'Book a call'), ctx, 'btn-ghost')}${site.cv ? `<a class="btn-ghost" href="${asset(ctx, site.cv)}" download>${esc(tx(ui.cvShort, ctx.lang))}${dlIcon}</a>` : ''}</div>
+<div class="cta"><a class="btn" href="#companies">${esc(L_(H.projects))}</a>${ext(ctx.lang === 'ru' ? site.booking : site.bookingEn, (ctx.lang === 'ru' ? 'Созвониться' : 'Book a call'), ctx, 'btn-ghost')}${site.cv ? `<a class="btn-ghost" href="${asset(ctx, site.cv)}" download>${esc(tx(ui.cvShort, ctx.lang))}${dlIcon}</a>` : ''}</div>
 <p class="viz-cap" id="bits-cap" aria-live="off"></p>
 </div></div>
 ${heroData(ctx)}
@@ -805,9 +805,9 @@ function contactBlock(ctx, h1 = false) {
 <${H}>${esc(L_(home.contactH))}</${H}>
 <p class="lead">${esc(L_(home.contactText))}</p>
 <ul class="ways3">${home.ways.map(([h, t]) => `<li><b>${esc(L_(h))}</b><span>${esc(L_(t))}</span></li>`).join('')}</ul>
-<div class="cta">${ext(site.booking, (ctx.lang === 'ru' ? 'Записаться на звонок' : 'Book a call'), ctx, 'btn')}${ext(site.telegram, ctx.lang === 'ru' ? 'Написать в Telegram' : 'Message me on Telegram', ctx, 'btn-ghost')}<a class="btn-ghost" href="mailto:${site.email}">${ctx.lang === 'ru' ? 'Написать на почту' : 'Send an email'}</a></div>
+<div class="cta">${ext(ctx.lang === 'ru' ? site.booking : site.bookingEn, (ctx.lang === 'ru' ? 'Записаться на звонок' : 'Book a call'), ctx, 'btn')}${ext(site.telegram, ctx.lang === 'ru' ? 'Написать в Telegram' : 'Message me on Telegram', ctx, 'btn-ghost')}<a class="btn-ghost" href="mailto:${site.email}">${ctx.lang === 'ru' ? 'Написать на почту' : 'Send an email'}</a></div>
 <ul class="contact-list">
-<li><span>${ctx.lang === 'ru' ? 'Звонок' : 'Call'}</span>${ext(site.booking, ctx.lang === 'ru' ? '30 минут, будни 14:00–18:00 (Астана)' : '30 min, weekdays 2–6 pm (Astana)', ctx)}</li>
+<li><span>${ctx.lang === 'ru' ? 'Звонок' : 'Call'}</span>${ext(ctx.lang === 'ru' ? site.booking : site.bookingEn, ctx.lang === 'ru' ? '30 минут, будни 14:00–18:00 (Астана)' : '30 min, weekdays 2–6 pm (Astana)', ctx)}</li>
 <li><span>Telegram</span>${ext(site.telegram, site.telegramHandle, ctx)}</li>
 <li><span>Email</span><a href="mailto:${site.email}">${site.email}</a></li>
 <li><span>LinkedIn</span>${me(site.linkedin, 'linkedin.com/in/nurkhan-iskendir', ctx)}</li>
@@ -919,7 +919,7 @@ add('about', ctx => {
   const statuses = byOrder.map(c => `<li><span class="st-logo">${logo(ctx, c, 0.9)}</span><span class="st-text">${L_(c.status) ? esc(L_(c.status)) : `<b>${esc(c.name)}</b>`}</span><span class="st-link">${c.links.website ? ext(c.links.website, c.links.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), ctx) : c.links.current ? ext(c.links.current, c.links.current.replace(/^https?:\/\//, '').replace(/\/$/, ''), ctx) : ''}</span></li>`).join('');
   return { title: L_(about.metaTitle), description: L_(about.lead), body: `
 <section class="page-head about-head"><div class="wrap about-grid">
-<div><h1>${esc(L_(about.title))}</h1><p class="lead">${esc(L_(about.lead))}</p><div class="cta">${ext(site.booking, ru ? 'Записаться на звонок' : 'Book a call', ctx, 'btn')}${ext(site.telegram, ru ? 'Написать в Telegram' : 'Message me on Telegram', ctx, 'btn-ghost')}${site.cv ? `<a class="btn-ghost" href="${asset(ctx, site.cv)}">${esc(L_(ui.cv))}</a>` : ''}</div></div>
+<div><h1>${esc(L_(about.title))}</h1><p class="lead">${esc(L_(about.lead))}</p><div class="cta">${ext(ru ? site.booking : site.bookingEn, ru ? 'Записаться на звонок' : 'Book a call', ctx, 'btn')}${ext(site.telegram, ru ? 'Написать в Telegram' : 'Message me on Telegram', ctx, 'btn-ghost')}${site.cv ? `<a class="btn-ghost" href="${asset(ctx, site.cv)}">${esc(L_(ui.cv))}</a>` : ''}</div></div>
 <img class="about-portrait" src="${asset(ctx, 'img/about.jpg')}" alt="${ru ? 'Нурхан Искендир за работой' : 'Nurkhan Iskendir at work'}" width="900" height="1125">
 </div></section>
 <section class="band" id="story"><div class="wrap two"><h2>${ru ? 'Моя история' : 'My story'}</h2><div class="prose">${L_(about.bio)}</div></div></section>
@@ -1024,7 +1024,7 @@ writeFileSync(join(OUT, 'llms.txt'), `# Nurkhan Iskendir (Нурхан Иске�
 
 > Chief Product Officer based in Astana, Kazakhstan. In digital products since 2017: automotive (Mycar), fintech (MOST, concept), esports (INUI Gaming), streaming (Unico Play) and super apps (Aitu by BTS Digital). Founder of Antidolg.kz; former Head of Investment Office at Kazdream Group.
 
-Contact: book a call ${site.booking}, Telegram ${site.telegramHandle} (${site.telegram}), email ${site.email}, LinkedIn ${site.linkedin}, GitHub ${site.github}, Instagram ${site.instagram}
+Contact: book a call ${site.bookingEn} (in Russian: ${site.booking}), Telegram ${site.telegramHandle} (${site.telegram}), email ${site.email}, LinkedIn ${site.linkedin}, GitHub ${site.github}, Instagram ${site.instagram}
 
 ## About
 ${strip(tx(aboutIntro, 'en'))}
