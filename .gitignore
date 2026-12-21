@@ -1,25 +1,12 @@
-*
-!/.gitignore
-!/README*.md
-!/LICENSE
-!/CLAUDE.md
-!/AGENTS.md
-!/example.json
-!/build.mjs
-!/package.json
-!/scripts/
-!/scripts/*.mjs
-!/assets/
-!/assets/*.css
-!/assets/*.js
-!/skills/
-!/skills/beyond-cv/
-!/skills/beyond-cv/SKILL.md
-!/skills/beyond-cv/references/
-!/skills/beyond-cv/references/*.md
-!/docs/
-!/docs/*.md
-!/docs/preview.png
-!/.github/
-!/.github/workflows/
-!/.github/workflows/test.yml
+# Raw sources (CV, LinkedIn export, Gallup report) never leave your computer
+private/
+# Build output
+dist/
+dist-test/
+node_modules/
+.DS_Store
+.cv-*.html
+.og-*.html
+# In the public BeyondCV template, me/ is not committed.
+# In YOUR private copy, delete the next line so me/ deploys with your site.
+me/
