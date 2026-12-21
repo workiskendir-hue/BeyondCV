@@ -1372,3 +1372,5 @@ main .hero-h .l{display:block;white-space:nowrap}
 .foot-clone span{font-weight:600}.foot-clone small{font-size:var(--fs-cap);color:var(--mute);transition:color .18s}
 .foot-clone:hover{background:var(--ink);color:#fff}.foot-clone:hover small{color:#c9ccd2}
 .foot .foot-clone span{color:var(--ink)}.foot .foot-clone:hover span{color:#fff}
+
+.lab-oss{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--ink);color:#fff!important;font-size:var(--fs-cap);font-weight:500;letter-spacing:.02em}

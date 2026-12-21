@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const WORDS = ['Nurkhan', 'Нурхан', 'Iskendir', 'Искендир', 'nonekhan', 'work.iskendir', 'khvnfused', 'nurkhan-iskendir', 'Mycar', 'Kazdream', 'Unico Play', 'INUI', 'Antidolg', 'Антидолг', 'BTS Digital', 'Aitu', 'Қонысбай', 'cd5f99d6115352f57bbdca36aa7327d3'];
+const WORDS = ['Nurkhan', 'Нурхан', 'Iskendir', 'Искендир', 'nonekhan', 'work.iskendir', 'khvnfused', 'nurkhan-iskendir', 'Mycar', 'Kazdream', 'Unico Play', 'INUI', 'Antidolg', 'Антидолг', 'BTS Digital', 'Aitu', 'Қонысбай', 'cal.com/nurkhan', 'cd5f99d6115352f57bbdca36aa7327d3'];
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'preview', 'private', '.claude', 'scripts', 'README.md', 'README.ru.md', 'LICENSE', 'CLAUDE.md', 'AGENTS.md', 'package.json']);
 const walk = d => readdirSync(d).flatMap(f => SKIP.has(f) ? [] : statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]);
 let hits = 0;
