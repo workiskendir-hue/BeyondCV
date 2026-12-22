@@ -371,3 +371,83 @@ for (const el of document.querySelectorAll('[data-viz=vkn]')) {
   addEventListener('scroll', () => { if (cur) place(cur, lastX); }, { passive: true });
   addEventListener('resize', () => { if (cur) place(cur, lastX); });
 })();
+
+// Lab demo: Danamic — captions keep their distance from the face
+for (const el of document.querySelectorAll('[data-viz=dnm]')) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = el.querySelector('.dnm-stage'), scene = el.querySelector('.dnm-scene'), face = el.querySelector('.dnm-face'), cap = el.querySelector('.dnm-cap'), warn = el.querySelector('.dnm-warn');
+  const words = [...cap.querySelectorAll('span')];
+  let y = 0.40, mode = 'dnm', timer = 0;
+  const clamp = v => Math.max(0.14, Math.min(0.78, v));
+  // Person is drawn with the head at 31% of the svg height; scene height = 62% of stage.
+  const render = () => {
+    const H = stage.clientHeight, W = stage.clientWidth;
+    const zoom = mode === 'dnm' ? 1.14 : 1;
+    // In Danamic mode the camera eases the face toward the upper third.
+    const target = mode === 'dnm' ? (y * 0.45 + 0.36 * 0.55) : y;
+    const headY = target * H, headR = W * 0.2 * zoom;
+    scene.style.transform = `translate(-50%, ${headY - 0.154 * scene.offsetHeight}px) scale(${zoom})`;
+    face.style.top = (headY - headR * 1.2) + 'px'; face.style.height = (headR * 2.4) + 'px'; face.style.width = (headR * 2) + 'px';
+    face.setAttribute('aria-valuenow', Math.round(y * 100));
+    let top;
+    if (mode === 'plain') top = H * 0.62;
+    else { const below = headY + headR * 1.25 + 16; top = below + cap.offsetHeight < H - 12 ? below : headY - headR * 1.25 - 16 - cap.offsetHeight; }
+    cap.style.top = Math.max(10, top) + 'px';
+    const fTop = headY - headR * 1.2, fBot = headY + headR * 1.2, cTop = Math.max(10, top), cBot = cTop + cap.offsetHeight;
+    const hit = cBot > fTop && cTop < fBot;
+    warn.classList.toggle('on', hit); cap.classList.toggle('hit', hit);
+  };
+  const setMode = m => { mode = m; el.querySelectorAll('.dnm-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); el.classList.toggle('plain', m === 'plain'); render(); };
+  el.querySelectorAll('.dnm-mode button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+  el.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => { y = clamp(y + 0.12 * +b.dataset.move); render(); }));
+  face.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); y = clamp(y + (e.key === 'ArrowUp' ? -0.04 : 0.04)); render(); } });
+  let drag = false;
+  const move = e => { if (!drag) return; const r = stage.getBoundingClientRect(); y = clamp((e.clientY - r.top) / r.height); render(); };
+  face.addEventListener('pointerdown', e => { drag = true; face.setPointerCapture(e.pointerId); move(e); });
+  face.addEventListener('pointermove', move);
+  face.addEventListener('pointerup', () => { drag = false; });
+  const play = () => {
+    clearInterval(timer); let i = 0;
+    words.forEach(w => w.classList.remove('on', 'said'));
+    if (reduce) { words.forEach(w => w.classList.add('said')); return; }
+    timer = setInterval(() => { words.forEach((w, k) => { w.classList.toggle('on', k === i); w.classList.toggle('said', k < i); }); if (++i > words.length) { clearInterval(timer); words.forEach(w => w.classList.add('said')); } }, 380);
+  };
+  el.querySelector('.dnm-play').addEventListener('click', play);
+  addEventListener('resize', render);
+  words.forEach(w => w.classList.add('said'));
+  requestAnimationFrame(render);
+  if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { play(); o.disconnect(); } }, { threshold: 0.5 }).observe(el);
+}
+
+// Lab demo: bilmo — how the prototype parsed a model, a link or a seller's text
+for (const el of document.querySelectorAll('[data-viz=blm]')) {
+  const ru = el.dataset.lang === 'ru';
+  const inp = el.querySelector('.blm-in'), out = el.querySelector('.blm-out');
+  const MODELS = [['toyota', 'camry', 'Toyota Camry'], ['bmw', '5', 'BMW 5'], ['zeekr', '7x', 'Zeekr 7X'], ['changan', 'uni-v', 'Changan UNI-V'], ['byd', 'song', 'BYD Song'], ['hyundai', 'tucson', 'Hyundai Tucson'], ['kia', 'sportage', 'Kia Sportage'], ['lixiang', 'l7', 'Li Auto L7']];
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const T = (r, e) => ru ? r : e;
+  const parse = raw => {
+    const t = raw.trim(); if (!t) return;
+    const low = t.toLowerCase().replace(/[-_/]+/g, ' ');
+    let kind, src;
+    if (/^https?:\/\//i.test(t)) { kind = T('Ссылка на объявление', 'A listing link'); try { src = new URL(t).hostname; } catch { src = t; } }
+    else if (t.split(/\s+/).length > 4) { kind = T('Текст продавца', 'A seller’s text'); }
+    else kind = T('Название модели', 'A model name');
+    const m = MODELS.find(([b, mo]) => low.includes(b) && (` ${low} `).includes(` ${mo.replace('-', ' ')}`)) || MODELS.find(([b]) => low.includes(b));
+    const car = m ? m[2] : null;
+    const year = (t.match(/\b(20[12]\d)\b/) || [])[1];
+    const km = /\b0\s?(км|km)\b|нов(ый|ая)|\bnew\b/i.test(t);
+    const steps = [
+      [T('Что прислали', 'What came in'), kind + (src ? ` · ${src}` : '')],
+      [T('Какая машина', 'Which car'), car ? car + (year ? ` · ${year}` : '') + (km ? T(' · новая', ' · new') : '') : T('Не узнал модель — прототип попросил бы уточнить', 'Model not recognised — the prototype would ask to clarify')],
+    ];
+    if (car) steps.push(
+      [T('Где искать цены', 'Where to look for prices'), T('официальный дилер, серые дилеры в Казахстане, Китай, Корея, США', 'official dealer, grey dealers in Kazakhstan, China, Korea, the US')],
+      [T('Что сравнивать', 'What to compare'), T('только ту же комплектацию, один в один. Другая комплектация — не сравниваем', 'only the exact same trim. A different trim is not compared')],
+      [T('Итог в карточке', 'The total on the card'), T('авто + ОГПО + постановка на учёт, а для ввоза ещё доставка и растаможка', 'car + insurance + registration, plus shipping and customs for an import')]);
+    out.innerHTML = steps.map(([h, v], i) => `<li style="--i:${i}"><span>${esc(h)}</span><b>${esc(v)}</b></li>`).join('');
+  };
+  el.querySelector('.blm-form').addEventListener('submit', e => { e.preventDefault(); parse(inp.value); });
+  el.querySelectorAll('.blm-chips button').forEach(b => b.addEventListener('click', () => { inp.value = b.dataset.v; parse(b.dataset.v); }));
+  inp.value = 'Toyota Camry'; parse(inp.value);
+}

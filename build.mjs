@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // Static site generator. Usage:
 //   node build.mjs            -> dist/  (clean URLs, for Vercel / Cloudflare Pages / Netlify)
 //   node build.mjs --preview  -> preview/ (explicit index.html links, works from any folder)
@@ -54,6 +55,8 @@ function href(ctx, target, lang = ctx.lang) {
   if (!out) out = './';
   return out + (hash ? '#' + hash : '');
 }
+// Cache-busting: ?v=<short hash of the file>, so a deploy never serves new HTML with old CSS or JS.
+const VER = (f => p => f[p] ??= '?v=' + createHash('sha1').update(readFileSync(new URL('./' + p, import.meta.url))).digest('hex').slice(0, 8))({});
 const asset = (ctx, p) => '../'.repeat(ctx.depth) + (p && typeof p === 'object' ? tx(p, ctx.lang) : p);
 const me = (url, label, ctx) => ext(url, label, ctx).replace('rel="noopener"', 'rel="me noopener"');
 const ext = (url, label, ctx, cls = 'ext') => `<a class="${cls}" href="${esc(url)}" rel="noopener" target="_blank">${label}<span class="arr" aria-hidden="true">↗</span><span class="sr">(${esc(tx(ui.external, ctx.lang))})</span></a>`;
@@ -84,7 +87,7 @@ ${site.url ? `<meta property="og:image" content="${site.url}/img/og-${lang === '
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap">
 <link rel="icon" type="image/svg+xml" href="${asset(ctx, 'favicon.svg')}">
-<link rel="stylesheet" href="${asset(ctx, 'assets/styles.css')}">
+<link rel="stylesheet" href="${asset(ctx, 'assets/styles.css') + VER('assets/styles.css')}">
 <script type="application/ld+json">${JSON.stringify(jsonld || personLd(lang))}</script>
 </head>
 <body id="top"${accent ? ` style="--co:${accent}"` : ''}>
@@ -103,7 +106,7 @@ ${site.url ? `<meta property="og:image" content="${site.url}/img/og-${lang === '
 <div class="foot-contact">${ext(lang === 'ru' ? site.booking : site.bookingEn, lang === 'ru' ? 'Записаться на звонок' : 'Book a call', ctx)}${ext(site.telegram, 'Telegram', ctx)}<a href="mailto:${site.email}">${site.email}</a>${me(site.linkedin, 'LinkedIn', ctx)}${me(site.github, 'GitHub', ctx)}${me(site.instagram, 'Instagram', ctx)}</div>
 <a class="foot-clone" href="${site.template}" rel="noopener" target="_blank"><span>${lang === 'ru' ? 'Хочу такой же сайт' : 'I want a site like this'}</span><small>${lang === 'ru' ? 'Открытый шаблон на GitHub' : 'Open template on GitHub'} ↗</small></a>
 </div></footer>
-<script src="${asset(ctx, 'assets/main.js')}" defer></script>${path === '' ? `<script src="${asset(ctx, 'assets/bits.js')}" defer></script><script src="${asset(ctx, 'assets/flow.js')}" defer></script>` : ''}
+<script src="${asset(ctx, 'assets/main.js') + VER('assets/main.js')}" defer></script>${path === '' ? `<script src="${asset(ctx, 'assets/bits.js') + VER('assets/bits.js')}" defer></script><script src="${asset(ctx, 'assets/flow.js') + VER('assets/flow.js')}" defer></script>` : ''}
 </body></html>`;
 }
 
@@ -179,7 +182,7 @@ function labCards(ctx, list) {
   const ru = ctx.lang === 'ru';
   const T = (p, k) => (!ru && p[k + '_en']) || p[k];
   return `<ul class="lab-list">${list.map(p => `<li data-type="${p.type}"><a href="${href(ctx, 'lab/' + p.slug)}">
-<span class="lab-meta"><span class="lab-type ${p.type}">${p.type === 'project' ? (ru ? 'Проект' : 'Project') : (ru ? 'Заметка' : 'Note')}</span>${p.status ? `<span>${esc(T(p, 'status'))}</span>` : ''}${p.github ? '<span class="lab-oss">Open source</span>' : ''}<span>${esc(fmtDate(p.date, ctx.lang))}</span>${p.lang !== ctx.lang && !(ctx.lang === 'en' && p.html_en) ? `<span class="lang-tag">${ru ? 'текст' : 'text'}: ${p.lang.toUpperCase()}</span>` : ''}</span>
+${p.cover ? `<span class="lab-thumb"><img src="${asset(ctx, p.cover)}"${p.cover_pos ? ` style="object-position:${esc(p.cover_pos)}"` : ''} alt="" loading="lazy" decoding="async"></span>` : ''}<span class="lab-meta"><span class="lab-type ${p.type}">${p.type === 'project' ? (ru ? 'Проект' : 'Project') : (ru ? 'Заметка' : 'Note')}</span>${p.status ? `<span>${esc(T(p, 'status'))}</span>` : ''}${p.github ? '<span class="lab-oss">Open source</span>' : ''}<span>${esc(fmtDate(p.date, ctx.lang))}</span>${p.lang !== ctx.lang && !(ctx.lang === 'en' && p.html_en) ? `<span class="lang-tag">${ru ? 'текст' : 'text'}: ${p.lang.toUpperCase()}</span>` : ''}</span>
 <b>${esc(T(p, 'title'))}</b>${p.summary ? `<span class="lab-sum">${esc(T(p, 'summary'))}</span>` : ''}</a></li>`).join('')}</ul>`;
 }
 
@@ -493,7 +496,7 @@ ${recModule(ctx, { home: true })}
 </div></section>
 <section class="band" id="lab"><div class="wrap">
 <div class="sec-head"><div><h2>${R(ctx, 'Собственные проекты', 'Projects of my own')}</h2><p>${R(ctx, 'То, что я делаю сам, вне работы.', 'Things I build myself, outside of work.')}</p></div><a href="${href(ctx, 'lab')}">${R(ctx, 'Лаборатория', 'The lab')} →</a></div>
-${labCards(ctx, ['5x5', 'akyn', 'voko'].map(s => posts.find(p => p.slug === s)).filter(Boolean))}
+${labCards(ctx, ['5x5', 'akyn', 'nume'].map(s => posts.find(p => p.slug === s)).filter(Boolean))}
 </div></section>
 ${ruContact(ctx, false, true)}`;
   const pageUrl = absUrl(ctx.lang, '');
@@ -715,7 +718,7 @@ const demoAkyn = ctx => { const ru = ctx.lang === 'ru'; const li = AKYN.ch.map((
 <figcaption>${R(ctx, 'Фрагмент сайта на тех материалах, что уже открыты на akyn.kz: главы жизни, книги, песни и айтысы. Полная версия — на', 'A fragment of the site built from material already public on akyn.kz: chapters of his life, books, songs and aitys. The full version is at')} ${ext('https://akyn.kz', 'akyn.kz', ctx)}.</figcaption>
 </figure>`; };
 
-// VOKO: демо-меню и цены условные, заказы никуда не отправляются.
+// NUMÉ (бывший VOKO): демо-меню и цены условные, заказы никуда не отправляются.
 const VOKO_MENU = [
   { id: 'esp', ru: 'Эспрессо', en: 'Espresso', k: ['эспрессо', 'espresso'], p: 700, milk: false },
   { id: 'ame', ru: 'Американо', en: 'Americano', k: ['американо', 'americano'], p: 900, milk: false },
@@ -734,7 +737,7 @@ const demoVoko = ctx => { const ru = ctx.lang === 'ru'; const ph = ru
   return `<figure class="vkn" data-viz="vkn" data-lang="${ctx.lang}">
 <script type="application/json" class="vkn-menu">${JSON.stringify(VOKO_MENU)}</script>
 <div class="vkn-grid">
-<div class="vkn-guest"><div class="vkn-top"><b>VOKO</b><span>${R(ctx, 'Гость', 'Guest')}</span></div>
+<div class="vkn-guest"><div class="vkn-top"><b>NUMÉ</b><span>${R(ctx, 'Гость', 'Guest')}</span></div>
 <form class="vkn-form"><label class="sr" for="vkn-in-${ctx.lang}">${R(ctx, 'Что заказать или изменить', 'What to order or change')}</label><input id="vkn-in-${ctx.lang}" class="vkn-in" type="text" autocomplete="off" placeholder="${R(ctx, 'Например: капучино 350 на овсяном', 'For example: a 350 cappuccino with oat milk')}"><button type="button" class="vkn-mic" aria-label="${R(ctx, 'Сказать голосом', 'Speak')}" hidden><span></span></button><button type="submit" class="btn">${R(ctx, 'Готово', 'Send')}</button></form>
 <div class="vkn-chips" role="group" aria-label="${R(ctx, 'Готовые фразы', 'Ready phrases')}">${ph.map(p => `<button type="button">${esc(p)}</button>`).join('')}</div>
 <p class="vkn-said" aria-live="polite"></p>
@@ -742,9 +745,42 @@ const demoVoko = ctx => { const ru = ctx.lang === 'ru'; const ph = ru
 <p class="vkn-total"></p>
 <button type="button" class="btn-ghost vkn-reset">${R(ctx, 'Начать заново', 'Start over')}</button>
 </div>
-<div class="vkn-bar"><div class="vkn-top"><b>${R(ctx, 'Экран бариста', 'Barista screen')}</b><span class="vkn-no"></span></div><ol class="vkn-ticket"></ol><ul class="vkn-log"></ul></div>
+<div class="vkn-bar"><div class="vkn-top"><b>${R(ctx, 'Заказ в iiko', 'Order in iiko')}</b><span class="vkn-no"></span></div><ol class="vkn-ticket"></ol><ul class="vkn-log"></ul></div>
 </div>
-<figcaption>${R(ctx, 'Демо-меню и цены условные. Фразы разбираются прямо в браузере, без ИИ и без сети; заказы никуда не отправляются, оплаты нет. Микрофон — только по нажатию, если браузер поддерживает распознавание речи.', 'The demo menu and prices are illustrative. Phrases are parsed right in the browser, with no AI and no network; no orders are sent and there is no payment. The microphone works only when pressed, if the browser supports speech recognition.')}</figcaption>
+<figcaption>${R(ctx, 'Демо-меню и цены условные. Фразы разбираются прямо в браузере, без ИИ и без сети; заказы никуда не отправляются, оплаты нет. Справа — так заказ увидит бариста в кассе iiko. Микрофон — только по нажатию, если браузер поддерживает распознавание речи.', 'The demo menu and prices are illustrative. Phrases are parsed right in the browser, with no AI and no network; no orders are sent and there is no payment. On the right is how the barista would see the order in the iiko till. The microphone works only when pressed, if the browser supports speech recognition.')}</figcaption>
+</figure>`; };
+
+// Danamic: условная сцена, без видео и без распознавания. Показывает, как титры обходят лицо.
+const demoDanamic = ctx => { const ru = ctx.lang === 'ru';
+  const words = ru ? ['Сегодня', 'покажу,', 'как', 'начать', 'утро', '*без', '*телефона'] : ['Today', 'I’ll', 'show', 'you', 'a', 'morning', '*without', '*a', '*phone'];
+  return `<figure class="dnm" data-viz="dnm" data-lang="${ctx.lang}">
+<div class="dnm-grid">
+<div class="dnm-stage" aria-label="${R(ctx, 'Кадр видео: перетащите лицо', 'Video frame: drag the face')}">
+<div class="dnm-scene"><svg class="dnm-person" viewBox="0 0 200 520" aria-hidden="true"><path class="b" d="M8 520V238Q8 172 100 166Q192 172 192 238V520Z"/><rect class="b" x="83" y="118" width="34" height="56" rx="12"/><ellipse cx="100" cy="80" rx="46" ry="56"/></svg></div>
+<div class="dnm-face" role="slider" tabindex="0" aria-label="${R(ctx, 'Положение лица в кадре', 'Face position in the frame')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
+<p class="dnm-cap" aria-live="off">${words.map(w => `<span${w[0] === '*' ? ' class="acc"' : ''}>${esc(w.replace('*', ''))}</span>`).join(' ')}</p>
+<span class="dnm-warn">${R(ctx, 'Титры закрывают лицо', 'Captions cover the face')}</span>
+</div>
+<div class="dnm-side">
+<div class="dnm-mode" role="group" aria-label="${R(ctx, 'Режим титров', 'Caption mode')}"><button type="button" aria-pressed="false" data-m="plain">${R(ctx, 'Обычные титры', 'Plain captions')}</button><button type="button" aria-pressed="true" data-m="dnm">Danamic</button></div>
+<p class="dnm-hint">${R(ctx, 'Перетащите лицо вверх или вниз, или нажмите кнопку. В обычном режиме титры стоят на месте и в какой-то момент закрывают лицо. Danamic ставит их на одном расстоянии от лица, а камера слегка приближает и держит говорящего.', 'Drag the face up or down, or press a button. In plain mode captions stay put and at some point cover the face. Danamic keeps them at the same distance from the face, and the camera zooms in slightly and holds the speaker.')}</p>
+<div class="dnm-ctrl"><button type="button" class="btn-ghost" data-move="-1">${R(ctx, 'Лицо выше', 'Face up')}</button><button type="button" class="btn-ghost" data-move="1">${R(ctx, 'Лицо ниже', 'Face down')}</button><button type="button" class="btn-ghost dnm-play">${R(ctx, 'Проиграть фразу', 'Play the phrase')}</button></div>
+<ul class="dnm-facts"><li>${R(ctx, 'Один шрифт и почти один размер', 'One font, nearly one size')}</li><li>${R(ctx, 'Слова подсвечиваются по таймингу, ударные — золотом', 'Words light up on time, stressed ones in gold')}</li><li>${R(ctx, 'Видео не покидает браузер', 'The video never leaves the browser')}</li></ul>
+</div>
+</div>
+<figcaption>${R(ctx, 'Условная сцена: здесь нет видео и распознавания речи, только логика размещения титров. Настоящий редактор работает на', 'An illustrative scene: no video and no speech recognition here, only the caption placement logic. The real editor runs at')} ${ext('https://danamic.work-iskendir.workers.dev', 'Danamic', ctx)}.</figcaption>
+</figure>`; };
+
+// bilmo: разбор запроса без цен. Показывает, что прототип делал с моделью, ссылкой или текстом продавца.
+const demoBilmo = ctx => { const ru = ctx.lang === 'ru';
+  const ex = ru ? [['Toyota Camry', 'Toyota Camry'], ['BMW 5', 'BMW 5'], ['Ссылка из Дубая', 'https://example.ae/cars/zeekr-7x-2026'], ['Сообщение продавца', 'Продаю новый Zeekr 7X 2026, 0 км, растаможен, Алматы']]
+    : [['Toyota Camry', 'Toyota Camry'], ['BMW 5', 'BMW 5'], ['A link from Dubai', 'https://example.ae/cars/zeekr-7x-2026'], ['A seller’s message', 'Selling a new Zeekr 7X 2026, 0 km, customs cleared, Almaty']];
+  return `<figure class="blm" data-viz="blm" data-lang="${ctx.lang}">
+<div class="blm-head"><b>bilmo</b><span>${R(ctx, 'Одна машина. Все цены.', 'One car. Every price.')}</span></div>
+<form class="blm-form"><label class="sr" for="blm-in-${ctx.lang}">${R(ctx, 'Модель, ссылка или текст объявления', 'A model, a link or listing text')}</label><input id="blm-in-${ctx.lang}" class="blm-in" type="text" autocomplete="off" placeholder="${R(ctx, 'Модель, ссылка на объявление или текст продавца', 'A model, a listing link or a seller’s text')}"><button type="submit" class="btn">${R(ctx, 'Разобрать', 'Parse')}</button></form>
+<div class="blm-chips" role="group" aria-label="${R(ctx, 'Примеры', 'Examples')}">${ex.map(([l, v]) => `<button type="button" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>
+<ol class="blm-out" aria-live="polite"></ol>
+<figcaption>${R(ctx, 'Демо разбирает запрос прямо в браузере и показывает путь, который проходил прототип. Цен здесь нет: проект закрыт, а в прототипе цены официалов были на 16 декабря 2026 года.', 'The demo parses the request right in the browser and shows the path the prototype took. There are no prices here: the project is closed, and the prototype had official prices as of 16 December 2026.')}</figcaption>
 </figure>`; };
 
 const todayBlock = (ctx, t) => `<section class="chapter today-block" id="today"><h2>${esc(t.h)}</h2><ul class="today-list">${t.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">Источник: ${ext(t.src[0], esc(t.src[1]), ctx)}</p></section>`;
@@ -964,7 +1000,8 @@ for (const p of posts) {
 ${(() => { const en = !ru && p.html_en; const PL = en ? 'en' : p.lang; return `<h1 lang="${PL}">${esc(en ? p.title_en : p.title)}</h1>
 ${p.summary ? `<p class="lead" lang="${PL}">${esc(en ? p.summary_en : p.summary)}</p>` : ''}`; })()}
 ${p.link || p.github ? `<div class="cta">${p.link ? ext(p.link, ru ? 'Открыть проект' : 'Open the project', ctx, 'btn') : ''}${p.github ? ext(p.github, ru ? 'Исходный код на GitHub' : 'Source code on GitHub', ctx, p.link ? 'btn-ghost' : 'btn') : ''}</div>` : ''}
-${(() => { const D = { '5x5': demo5x5, voko: demoVoko, akyn: demoAkyn }[p.slug]; const html = (!ru && p.html_en ? p.html_en : p.html); const demo = D ? `<div class="post-demo">${D(ctx)}</div>` : ''; const has = html.includes('data-slot="demo"'); return `<div class="post-body prose" lang="${!ru && p.html_en ? 'en' : p.lang}">${has ? html.replace('<div data-slot="demo"></div>', demo) : html}</div>${has ? '' : demo}`; })()}
+${p.cover ? `<figure class="post-cover${p.cover_bg === 'dark' ? ' dark' : ''}"><img src="${asset(ctx, p.cover)}" alt="${esc((!ru && p.cover_alt_en) || p.cover_alt || '')}" decoding="async" fetchpriority="high"></figure>` : ''}
+${(() => { const D = { '5x5': demo5x5, nume: demoVoko, akyn: demoAkyn, danamic: demoDanamic, bilmo: demoBilmo }[p.slug]; const html = (!ru && p.html_en ? p.html_en : p.html).replace(/src="img\//g, `src="${asset(ctx, 'img/')}`); const demo = D ? `<div class="post-demo">${D(ctx)}</div>` : ''; const has = html.includes('data-slot="demo"'); return `<div class="post-body prose" lang="${!ru && p.html_en ? 'en' : p.lang}">${has ? html.replace('<div data-slot="demo"></div>', demo) : html}</div>${has ? '' : demo}`; })()}
 ${p.tags.length ? `<p class="tags">${(!ru && p.tags_en.length ? p.tags_en : p.tags).map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
 ${p.source ? `<p class="note">${ru ? 'Впервые опубликовано' : 'First published'}: ${ext(p.source, 'LinkedIn', ctx)}</p>` : ''}
 </div></article>
